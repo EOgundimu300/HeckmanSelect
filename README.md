@@ -91,11 +91,6 @@ analysed in Section 5.2 of Ogundimu (2022). See `?MEPS2001`.
 devtools::install_github("EOgundimu300/HeckmanSelect")
 ```
 
-To install a specific tagged version:
-
-```r
-devtools::install_github("EOgundimu300/HeckmanSelect@v2.1.0")
-```
 
 ## Quick example: binary outcome (synthetic data)
 
