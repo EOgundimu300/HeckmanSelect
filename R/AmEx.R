@@ -70,7 +70,7 @@
 #'   \item{UNEMP}{unemployment rate in ZIP code.}
 #' }
 #'
-#' @source \url{http://people.stern.nyu.edu/wgreene/Microeconometrics.htm}
+#' @source Greene (1998); see References.
 #'
 #' @references
 #' Greene, W. H. (1998).  Sample selection in credit-scoring models.

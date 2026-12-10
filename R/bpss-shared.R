@@ -374,9 +374,8 @@ bootValidate <- function(object, ...) UseMethod("bootValidate")
     # Refit.  refit_fn is a single-argument closure built by the
     # method (no ... forwarding); any refit-influencing configuration
     # is baked into the closure from the original fit_spec and the
-    # method's explicit control argument.  If verbose, we log error
-    # messages on refit failure (previously errors were silently
-    # swallowed, which hid the double-control bug for months).
+    # method's explicit control argument.  If verbose, error messages
+    # from failed refits are logged.
     res <- tryCatch(suppressWarnings(refit_fn(boot_dat)),
                      error = function(e) {
                        if (verbose) {
@@ -416,7 +415,7 @@ bootValidate <- function(object, ...) UseMethod("bootValidate")
 
   # Summarise via the standalone helper.  Factoring the paired-
   # optimism math out of the engine makes it unit-testable
-  # independently of the refit/predict machinery (see Test 56).
+  # independently of the refit/predict machinery.
   summ <- .summarize_boot_metrics(apparent, boot_metrics, test_metrics)
 
   list(

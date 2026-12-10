@@ -68,7 +68,7 @@ A data frame with 13,444 observations on 56 variables:
 }
 }
 \source{
-\url{http://people.stern.nyu.edu/wgreene/Microeconometrics.htm}
+Greene (1998); see References.
 }
 \usage{
 AmEx

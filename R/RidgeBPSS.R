@@ -906,9 +906,9 @@ bootValidate.RidgeBPSS <- function(object, data, mboot = 200L,
     stop("'data' has ", n_orig, " rows but original fit had ",
          length(object$prep$YS), " observations.")
 
-  # Extras via ... are ignored with a warning.  See the double-control
-  # bug story in HeckSelect for context -- this guard prevents the
-  # same silent-failure class from recurring in RidgeBPSS.
+  # Extra ... arguments are ignored with a warning.  As in HeckSelect,
+  # they are not forwarded to the refits, where a duplicated argument
+  # would make every refit fail.
   if (...length() > 0L) {
     unused <- ...names()
     warning("Unused arguments to bootValidate.RidgeBPSS: ",

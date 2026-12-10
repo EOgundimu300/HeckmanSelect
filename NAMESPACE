@@ -11,42 +11,56 @@ S3method(predict,HeckSelect)
 S3method(predict,RidgeBPSS)
 S3method(print,HeckSelect)
 S3method(print,RidgeBPSS)
+S3method(print,heckman_lsa)
+S3method(print,heckman_mle)
 S3method(summary,HeckSelect)
 S3method(summary,RidgeBPSS)
 export(HeckSelect)
 export(RidgeBPSS)
 export(bootValidate)
+export(heckman_coef)
+export(heckman_lsa)
+export(heckman_mle)
+export(heckman_nll)
 importFrom(grDevices,rainbow)
-importFrom(graphics,abline)
-importFrom(graphics,axis)
-importFrom(graphics,legend)
-importFrom(graphics,lines)
-importFrom(graphics,matplot)
-importFrom(graphics,mtext)
-importFrom(graphics,par)
-importFrom(graphics,plot)
-importFrom(graphics,points)
+importFrom(graphics,
+  abline,
+  axis,
+  legend,
+  lines,
+  matplot,
+  mtext,
+  par,
+  plot,
+  points
+)
 importFrom(pbivnorm,pbivnorm)
-importFrom(stats,.getXlevels)
-importFrom(stats,as.formula)
-importFrom(stats,binomial)
-importFrom(stats,coef)
-importFrom(stats,delete.response)
-importFrom(stats,dnorm)
-importFrom(stats,glm.fit)
-importFrom(stats,logLik)
-importFrom(stats,model.frame)
-importFrom(stats,model.matrix)
-importFrom(stats,model.response)
-importFrom(stats,na.pass)
-importFrom(stats,pnorm)
-importFrom(stats,predict)
-importFrom(stats,qnorm)
-importFrom(stats,quantile)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,terms)
-importFrom(stats,var)
+importFrom(stats,
+  .getXlevels,
+  as.formula,
+  binomial,
+  coef,
+  delete.response,
+  dnorm,
+  glm.fit,
+  lm.fit,
+  logLik,
+  model.frame,
+  model.matrix,
+  model.response,
+  na.pass,
+  nlminb,
+  pnorm,
+  predict,
+  qnorm,
+  quantile,
+  sd,
+  setNames,
+  terms,
+  var
+)
 importFrom(trust,trust)
-importFrom(utils,head)
-importFrom(utils,tail)
+importFrom(utils,
+  head,
+  tail
+)

@@ -715,18 +715,16 @@ fit_unpenalized_heck <- function(prep, model, control = list()) {
   theta0 <- c(gamma0, beta0, 0)
 
   objfun <- function(theta) {
-    # Robust fallback pattern (matches RidgeBPSS): if ANY of value,
-    # gradient, or Hessian is non-finite (either via an error or via
-    # NaN/Inf entries), return a SINGLE coherent fallback bundle:
+    # If any of value, gradient or Hessian is non-finite (through an
+    # error or through NaN/Inf entries), return a single coherent
+    # fallback bundle, as in RidgeBPSS:
     #   value    = 1e20   (trust-region step will shrink)
     #   gradient = 0      (no preferred direction)
-    #   hessian  = I      (identity, well-conditioned, no ill-guidance)
+    #   hessian  = I      (identity, well-conditioned)
     #
-    # The earlier element-wise patching (zero non-finite gradient
-    # components, zero non-finite Hessian entries) was dangerous:
-    # trust() would receive a mixed bundle where a finite value and
-    # partially-valid derivatives could guide the optimiser toward a
-    # corrupted step.  The full fallback is strictly safer.
+    # Patching individual non-finite entries instead would hand trust()
+    # a mixed bundle in which a finite value and partly valid
+    # derivatives could steer the optimiser towards a corrupted step.
     n_th <- length(theta)
     bad_bundle <- list(value = 1e20,
                        gradient = rep(0, n_th),
@@ -763,15 +761,12 @@ fit_unpenalized_heck <- function(prep, model, control = list()) {
   # either absolute or relative terms.
   #
   # Thresholds:
-  #   abs  < 1e-4 : gradient sup-norm below 1e-4.  This is one order of
-  #                  magnitude tighter than the old 1e-3 threshold; the
-  #                  looser value was flagged as potentially too permissive
-  #                  in review.  The intercept-only test case (Test 8)
-  #                  returns a gradient ~1e-7 at the MLE, well within 1e-4.
+  #   abs  < 1e-4 : gradient sup-norm below 1e-4.  The intercept-only
+  #                  model returns a gradient of about 1e-7 at the MLE,
+  #                  well within this bound.
   #   rel  < 1e-6 * max(|f|, 1) : scale-aware gradient check.  For BPSS
   #                  the NLL is O(n), so for n=1000 a relative threshold of
-  #                  1e-6 corresponds to ~1e-3 absolute.  Tightened from
-  #                  1e-5 in response to review.
+  #                  1e-6 corresponds to ~1e-3 absolute.
   #
   # These thresholds are intentionally NOT taken all the way to the
   # trust-region default (1e-8) because in the intercept-only case trust()
@@ -1085,8 +1080,8 @@ compute_ic <- function(theta_path, prep, model, pen_factors, lambda_rho,
   # converge during coordinate descent are immediately excluded: their
   # IC is set to Inf so they cannot win the argmin, and nll/df are NA.
   # This prevents a nonconverged partial iterate from being selected by
-  # the tuning criterion.  Passing converged = NULL (default) reproduces
-  # the pre-fix behaviour (all finite-likelihood points are eligible).
+  # the tuning criterion.  With converged = NULL (default), all
+  # finite-likelihood points are eligible.
   if (is.null(converged)) converged <- rep(TRUE, n_lambda)
   if (length(converged) != n_lambda) {
     stop("converged mask length (", length(converged),
@@ -1372,15 +1367,12 @@ HeckSelect <- function(selection, outcome,
     # of the other axis (eta free vs eta = 0 for lambda_max; reg-coefs
     # free vs reg-coefs at 0 for lambda_rho_max) and take the max.
     #
-    # This endpoint-envelope calibration is substantially better than a
-    # single-endpoint bound -- it correctly handles the case where one
-    # endpoint gives a larger boundary than the other -- and it appears
-    # to cover the relevant KKT boundaries in practice.  We do NOT
-    # claim it is a provably tight upper bound for every intermediate
-    # lambda.rho slice; a full joint KKT derivation would require
-    # solving a coupled system for each slice.  The endpoint envelope
-    # is a practical compromise that gives a noticeably better 2D grid
-    # than the single-endpoint heuristic used earlier.
+    # The endpoint envelope handles the case where one endpoint gives a
+    # larger boundary than the other, and it covers the relevant KKT
+    # boundaries in practice.  It is not claimed to be a provably tight
+    # upper bound for every intermediate lambda.rho slice; a full joint
+    # KKT derivation would require solving a coupled system for each
+    # slice.
     #
     # lambda_max_A: at lambda.rho = 0 slice (eta free in the trial)
     # lambda_max_B: at lambda.rho = lrho_max slice (eta = 0 in the trial)
@@ -1758,10 +1750,10 @@ predict.HeckSelect <- function(object, newdata = NULL,
                                           "marginal"), ...) {
   type <- match.arg(type)
 
-  # "marginal" was ambiguous in earlier versions (returned Phi(k1), the
-  # latent outcome margin).  The semantically correct observable marginal
-  # in a sample-selection model is P(S=1, Y=1 | X), now type = "joint".
-  # We error on "marginal" to force the user to pick one explicitly.
+  # "marginal" is rejected because it is ambiguous: Phi(k1) is the latent
+  # outcome margin, whereas the observable marginal in a sample-selection
+  # model is P(S=1, Y=1 | X), available as type = "joint".  The caller
+  # must choose explicitly.
   if (type == "marginal") {
     stop('type = "marginal" is no longer supported because it was ambiguous. ',
          'Use type = "joint" for the observable marginal P(S = 1, Y = 1 | X), ',
@@ -1851,8 +1843,7 @@ plot.HeckSelect <- function(x, type = c("coefficients", "ic", "nzero", "rho"),
   # Resolve the displayed slice and slice-local annotation scalars via
   # the helper.  All markers and titles below MUST use these slice-local
   # values (lambda_slice, ic_slice, rho_slice), not the global x$lambda
-  # / x$ic / x$rho, unless you want to reintroduce Reviewer 1's
-  # cross-slice annotation bug.
+  # / x$ic / x$rho, which may refer to a different lambda.rho slice.
   info <- .plot_slice_info(x, lambda.rho = lambda.rho)
   slice        <- info$slice
   k_slice      <- info$k_slice
@@ -2079,9 +2070,8 @@ plot.HeckSelect <- function(x, type = c("coefficients", "ic", "nzero", "rho"),
   slice <- per_rho[[sel]]
 
   # Slice-local best index.  If the slice has no converged path point
-  # to annotate (every IC is Inf), we do NOT silently fall back to the
-  # global x$lambda -- that would reintroduce the cross-slice marker
-  # bug in a subtler form.  We error cleanly instead.
+  # to annotate (every IC is Inf), stop with an error rather than fall
+  # back to the global x$lambda, which belongs to a different slice.
   k_slice <- slice$ic$best
   if (is.na(k_slice)) {
     stop(sprintf(paste("Requested lambda.rho = %.6g slice has no converged",
@@ -2136,19 +2126,13 @@ bootValidate.HeckSelect <- function(object, data, mboot = 200L,
     stop("'data' has ", n_orig, " rows but original fit had ",
          length(object$prep$YS), " observations.")
 
-  # WARN about extra ... args.  Previously ... was forwarded into the
-  # refit closure, which caused a silent double-argument bug: if the
-  # user passed control = X to bootValidate(), it collided with the
-  # control = fs$control_input the closure supplies internally, R
-  # raised "formal argument 'control' matched by multiple actual
-  # arguments", and the tryCatch in .bootValidate_engine() swallowed
-  # the error and returned NULL for every refit.  All "successful"
-  # bootstrap runs turned into empty failure objects.
-  #
-  # The fix: ... is not forwarded to refits.  All refit-influencing
-  # arguments must come from the fitted object's fit_spec or from the
-  # explicit `control` argument below.  Any extra ... args are
-  # diagnostic noise and we warn.
+  # Extra ... arguments are not forwarded to the refits.  The refit
+  # closure supplies control = fs$control_input itself, so a forwarded
+  # control argument would be matched twice, and the error, caught in
+  # .bootValidate_engine(), would turn every refit into a failure.  All
+  # refit-influencing arguments therefore come from the fitted object's
+  # fit_spec or from the explicit `control` argument below; any extra
+  # ... arguments are ignored with a warning.
   if (...length() > 0L) {
     unused <- ...names()
     warning("Unused arguments to bootValidate.HeckSelect: ",
@@ -2226,12 +2210,10 @@ bootValidate.HeckSelect <- function(object, data, mboot = 200L,
     list(y = y[ok], p = p[ok])
   }
 
-  # CRITICAL: compute eval_orig ONCE, and use it consistently for the
-  # apparent target, apparent predictions, and the predict_on closure.
-  # An earlier version used sel_orig (length = N_selected) for predict
-  # and apparent_y/p after ok_app (length = N_selected - N_NA_preds),
-  # which misaligned pairing inside the engine when fitted.values had
-  # any NAs.  Fixing alignment once here guarantees correctness.
+  # Compute eval_orig once and use it consistently for the apparent
+  # target, the apparent predictions and the predict_on closure, so that
+  # observations stay paired inside the engine when fitted.values
+  # contain NAs.
   sel_orig <- which(object$prep$YS == 1L)
   p_orig_at_sel <- object$fitted.values[sel_orig]
   ok_app <- !is.na(p_orig_at_sel)

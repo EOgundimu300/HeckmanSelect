@@ -1,19 +1,23 @@
 Package: HeckmanSelect
-Title: Penalized Estimation for Bivariate Probit Model with Sample Selection
-Version: 2.0.0
+Title: Penalized Estimation for Heckman Sample Selection Models
+Version: 2.1.0
 Authors@R: 
     person("Emmanuel", "Ogundimu",
            email = "emmanuel.ogundimu@durham.ac.uk",
            role = c("aut", "cre"))
-Description: Implements lasso and adaptive-lasso (via HeckSelect) and 
-    ridge (via RidgeBPSS) penalized estimation for the 
-    bivariate probit sample-selection model. Supports Normal-error 
-    and Ali-Mikhail-Haq (AMH) copula dependence structures. Includes 
-    bootstrap optimism-corrected internal validation with 
-    metric-specific paired optimism (AUC, AUPR, Brier, ECE, MCE). 
-    Designed for reject inference in credit scoring and related 
-    selection-bias applications. The package includes the American 
-    Express credit card dataset (Greene 1998) as an example.
+Description: Implements lasso and adaptive-lasso (via HeckSelect()) and
+    ridge (via RidgeBPSS()) penalized estimation for the bivariate probit
+    sample-selection model, with Normal-error and Ali-Mikhail-Haq (AMH)
+    copula dependence structures, and bootstrap optimism-corrected internal
+    validation with metric-specific paired optimism (AUC, AUPR, Brier, ECE,
+    MCE). For a continuous outcome, implements lasso and adaptive-lasso
+    estimation of the Gaussian Heckman sample-selection model by the least
+    squares approximation of Ogundimu (2022) <doi:10.1007/s00362-021-01246-z>
+    (via heckman_mle() and heckman_lsa()). Designed for reject inference in
+    credit scoring and related selection-bias applications. Includes the
+    American Express credit card data (Greene 1998) and the ambulatory
+    expenditure data from the 2001 Medical Expenditure Panel Survey
+    (Cameron and Trivedi 2010).
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -31,7 +35,9 @@ Suggests:
     numDeriv,
     MASS,
     GJRM,
+    sampleSelection,
     testthat (>= 3.0.0)
-RoxygenNote: 7.3.3
+Config/testthat/edition: 3
 URL: https://github.com/EOgundimu300/HeckmanSelect
 BugReports: https://github.com/EOgundimu300/HeckmanSelect/issues
+Config/roxygen2/version: 8.1.2
